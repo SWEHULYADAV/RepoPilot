@@ -1,0 +1,16 @@
+# Desktop shell — the native app window (browser mode runs on stdlib only).
+pywebview>=5.0
+# pywebview's Windows backend hosts WebView2 through WinForms, which is .NET:
+# without pythonnet there is no native window on Windows at all, only the
+# browser fallback. It is not a transitive dependency of pywebview, so a build
+# machine that skips it silently produces an EXE that opens a browser.
+pythonnet>=3.0.5; sys_platform == "win32"
+# Windows EXE build
+pyinstaller>=6.10
+# Test suite
+pytest>=8.0
+# Dev/test only. scripts/make_icon.py renders the brand icon, and
+# tests/test_release_packaging.py reads assets/icon.ico back to assert it really
+# carries every UI size. The app itself still runs on the standard library
+# alone; this is never imported by backend/ or app.py.
+pillow>=10.0

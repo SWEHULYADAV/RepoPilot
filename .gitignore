@@ -1,0 +1,40 @@
+# Runtime state written next to the app. Holds the model catalog cache, the
+# last model that answered, the dead-model cooldown list and the bundled
+# tooling - tens of megabytes that are rebuilt on demand and must never be
+# committed or shipped.
+.grw/
+
+# PyInstaller output. `python scripts/build_exe.py` clears both before a build.
+build/
+dist/
+
+# The BrowserCode runtime the installer downloads into the data directory.
+# Excluded by scripts/package_source.py, listed here so a stray copy in the
+# project root is not committed either.
+BCODE/
+
+# Release output.
+release/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Node / Playwright scratch used by the UI journey tests
+node_modules/
+package-lock.json
+
+# Editors / OS
+.vscode/
+.idea/
+*.swp
+Thumbs.db
+desktop.ini
+.DS_Store

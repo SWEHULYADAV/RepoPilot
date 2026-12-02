@@ -1,0 +1,839 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <!-- The standalone app window takes its window and taskbar icon from this
+       set (and the manifest), so the large sizes are what keep it sharp. -->
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/icon-16.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/icon-32.png">
+  <link rel="icon" type="image/png" sizes="48x48" href="/assets/icon-48.png">
+  <link rel="icon" type="image/png" sizes="64x64" href="/assets/icon-64.png">
+  <link rel="icon" type="image/png" sizes="128x128" href="/assets/icon-128.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png">
+  <link rel="icon" type="image/png" sizes="256x256" href="/assets/icon-256.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="/assets/icon-512.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="/assets/icon-192.png">
+  <link rel="manifest" href="/assets/manifest.webmanifest">
+  <title>GitRepoWorkbench 1.0</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script>(function(){try{var t=localStorage.getItem("grw_theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+</head>
+<body>
+  <div class="app-shell">
+      <aside class="sidebar" aria-label="Workspace navigation">
+      <div class="brand">
+        <img class="brand-mark" src="/assets/icon-128.png" alt="" aria-hidden="true" width="32" height="32">
+        <div class="brand-text"><strong>GitRepoWorkbench</strong><span class="brand-version">v1.0</span></div>
+      </div>
+      <nav id="main-nav" aria-label="Primary">
+        <p class="nav-label">Workspace</p>
+        <button class="nav-item active" data-view="home" title="My Repo"><svg class="nav-icon" viewBox="0 0 16 16" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="4.5" cy="4" r="2.1"/><circle cx="11.5" cy="12" r="2.1"/><path d="M4.5 6.1v3.3a2.6 2.6 0 0 0 2.6 2.6h2.3"/></g></svg><span>My Repo</span></button>
+        <button class="nav-item" data-view="finder" title="Find Repos"><svg class="nav-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z"/></svg><span>Find Repos</span></button>
+      </nav>
+      <div class="sidebar-footer">
+        <button id="sidebar-toggle" class="sidebar-toggle" type="button" title="Collapse sidebar" aria-label="Collapse sidebar" aria-expanded="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M9.78 12.78a.75.75 0 0 1-1.06 0L4.47 8.53a.75.75 0 0 1 0-1.06l4.25-4.25a.75.75 0 0 1 1.06 1.06L6.06 8l3.72 3.72a.75.75 0 0 1 0 1.06Z"/></svg></button>
+        <label class="switch-row" for="advanced-toggle">
+          <span>Advanced mode</span>
+          <input id="advanced-toggle" type="checkbox">
+        </label>
+        <div id="system-summary" class="system-summary">Checking tools…</div>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <div class="workspace-top">
+      <div id="progress-bar" role="progressbar" aria-label="Working"></div>
+      <div id="busy-banner" class="busy-banner hidden" role="status" aria-live="polite">
+        <span id="busy-banner-icon" class="spinner" aria-hidden="true"></span>
+        <div class="busy-banner-body">
+          <strong id="busy-banner-text">Working…</strong>
+          <span id="busy-banner-stage" class="busy-banner-stage">Starting…</span>
+        </div>
+        <span id="busy-banner-time">0s</span>
+        <button id="operation-cancel" class="busy-banner-close hidden" type="button">Cancel</button>
+        <button id="busy-banner-close" class="busy-banner-close hidden" type="button">Dismiss</button>
+      </div>
+      <header class="workspace-header">
+        <div class="project-control">
+          <label for="project-path">Current project</label>
+          <div class="inline-control">
+            <input id="project-path" type="text" autocomplete="off" spellcheck="false" placeholder="Choose a local Git repository">
+            <button id="choose-project" class="secondary">Choose…</button>
+            <button id="open-project">Open</button>
+          </div>
+        </div>
+        <div class="header-status"><span id="branch-chip">No project</span><span id="dirty-chip">—</span><button id="theme-toggle" class="secondary icon-button" title="Switch light/dark theme" aria-label="Switch to dark theme"><svg class="nav-icon theme-icon-dark" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M13.4 9.6A5.6 5.6 0 0 1 6.4 2.6a5.7 5.7 0 1 0 7 7Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><svg class="nav-icon theme-icon-light" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="3"/><path d="M8 1.4v1.5M8 13.1v1.5M1.4 8h1.5M13.1 8h1.5M3.3 3.3l1.1 1.1M11.6 11.6l1.1 1.1M12.7 3.3l-1.1 1.1M4.4 11.6l-1.1 1.1"/></g></svg><span class="sr-only theme-label">Dark mode</span></button></div>
+      </header>
+      </div>
+
+      <main id="main-content">
+        <!-- ============================================================
+             MY REPO HUB — everything about the current repository,
+             laid out as numbered steps in the order you actually work.
+             ============================================================ -->
+        <section id="view-home" class="view active" aria-labelledby="home-title">
+          <div class="page-heading"><div><h1 id="home-title">My Repo</h1><p>Everything about your repository on one page — follow the steps top to bottom.</p></div></div>
+
+          <div id="project-status-strip" class="notice hidden">
+            <strong id="status-branch"></strong> <span id="status-clean"></span> · <span id="status-remote"></span>
+          </div>
+
+          <!-- STEP 1 — get a repository to work with -->
+          <section class="panel step-card">
+            <div class="step-head"><span class="step-num">1</span><div><h2>Open, clone or create a repository</h2><p class="row-meta">Everything below needs a project. Recent ones are one click away.</p></div></div>
+            <div class="split-layout">
+              <section class="panel">
+                <h2>Recent projects</h2>
+                <div id="project-list" class="table-list empty-state">No projects opened yet.</div>
+              </section>
+              <section class="panel compact-form">
+                <h2>Clone from GitHub</h2>
+                <label for="clone-url">Repository URL</label>
+                <input id="clone-url" type="text" placeholder="https://github.com/owner/repo.git">
+                <label for="clone-branch">Branch (optional)</label>
+                <input id="clone-branch" type="text" placeholder="main">
+                <label for="clone-destination">Destination folder</label>
+                <input id="clone-destination" type="text" placeholder="C:\\Projects\\repo">
+                <button id="clone-button">Clone</button>
+                <div class="separator"><span>or</span></div>
+                <h2>Start a new repository</h2>
+                <label for="init-path">Folder to initialize</label>
+                <input id="init-path" type="text" placeholder="C:\\Projects\\new-project">
+                <div class="inline-control"><input id="init-branch" value="main" aria-label="Initial branch"><button id="init-button" class="secondary">Initialize</button></div>
+              </section>
+            </div>
+          </section>
+
+          <!-- STEP 2 — save changes -->
+          <section class="panel step-card">
+            <div class="step-head"><span class="step-num">2</span><div><h2>Save your work (stage & commit)</h2><p class="row-meta">Select the files you changed, stage them, write a message, commit.</p></div><button class="step-jump secondary" data-step="changes">Show latest changes</button></div>
+            <div id="operation-recovery" class="notice recovery-panel hidden" aria-live="polite">
+              <div><strong id="operation-recovery-title">Git operation needs attention</strong><p id="operation-recovery-help">Resolve conflicted files, stage the resolution when needed, then continue or abort here.</p></div>
+              <div id="conflict-list" class="file-list hidden"></div>
+              <div class="button-row recovery-actions">
+                <button id="merge-continue" class="recovery-action" data-operation="merge">Finish merge</button><button id="merge-abort" class="recovery-action secondary" data-operation="merge">Abort merge</button>
+                <button id="rebase-continue" class="recovery-action" data-operation="rebase">Continue rebase</button><button id="rebase-abort" class="recovery-action secondary" data-operation="rebase">Abort rebase</button>
+                <button id="cherry-pick-continue" class="recovery-action" data-operation="cherry-pick">Continue cherry-pick</button><button id="cherry-pick-abort" class="recovery-action secondary" data-operation="cherry-pick">Abort cherry-pick</button>
+                <button id="revert-continue" class="recovery-action" data-operation="revert">Continue revert</button><button id="revert-abort" class="recovery-action secondary" data-operation="revert">Abort revert</button>
+                <button id="conflicts-stage-all" class="recovery-action secondary">Mark all resolved</button>
+              </div>
+            </div>
+            <div id="merge-editor" class="panel merge-editor hidden" aria-live="polite">
+              <div class="table-toolbar"><strong id="merge-editor-title">Resolve by hand</strong><span class="row-meta">Delete the &lt;&lt;&lt;&lt;&lt;&lt;&lt;, ======= and &gt;&gt;&gt;&gt;&gt;&gt;&gt; lines, keep what you want, then save.</span><button id="merge-editor-close" class="secondary">Close</button></div>
+              <label for="merge-editor-text" class="sr-only">Merged file content to save</label>
+              <textarea id="merge-editor-text" rows="14" spellcheck="false" class="code-area"></textarea>
+              <div class="button-row"><button id="merge-editor-save">Save resolution and stage</button><span id="merge-editor-status" class="row-meta"></span></div>
+            </div>
+            <div class="split-layout wide-left">
+              <section class="panel">
+                <div class="table-toolbar changes-toolbar"><button id="refresh-changes" class="secondary" title="Re-read the working tree">Refresh</button><button id="stage-selected">Stage selected</button><button id="unstage-selected" class="secondary">Unstage selected</button><button id="stage-all" class="secondary">Stage all</button><button id="unstage-all" class="secondary">Unstage all</button><span id="changes-summary" class="row-meta">No changes loaded.</span></div>
+                <div id="changes-list" class="file-list empty-state">Open a Git project to see changes.</div>
+                <div class="changes-pager"><button id="changes-prev" class="secondary" disabled>Previous</button><span id="changes-page" class="row-meta">Page 1</span><button id="changes-next" class="secondary" disabled>Next</button></div>
+              </section>
+              <section class="panel compact-form">
+                <h2>Commit</h2>
+                <label for="identity-name">Commit name</label><input id="identity-name" type="text" placeholder="Your name">
+                <label for="identity-email">Commit email</label><input id="identity-email" type="email" placeholder="you@example.com">
+                <button id="save-identity" class="secondary">Save identity for this repo</button>
+                <label for="commit-message">Commit message</label><textarea id="commit-message" rows="5" placeholder="Explain the change"></textarea>
+                <button id="commit-button">Commit</button>
+                <button id="amend-button" class="advanced-only secondary">Amend previous commit</button>
+                <h3>Diff</h3>
+                <div id="diff-scope" class="diff-scope hidden">
+                  <div class="button-row"><button id="diff-show-unstaged" class="secondary is-active">Working-tree changes</button><button id="diff-show-staged" class="secondary">Staged changes</button><span id="diff-scope-note" class="row-meta"></span></div>
+                </div>
+                <pre id="diff-output" class="diff-view">Select a file to inspect its diff.</pre>
+                <div class="advanced-only">
+                  <hr><h3>File tools</h3>
+                  <label for="file-path">Path (relative to project)</label><input id="file-path" placeholder="src/new-module.py">
+                  <div class="button-row"><button id="file-create" class="secondary">Create file</button><button id="file-create-folder" class="secondary">Create folder</button></div>
+                  <label for="file-dest">Move/rename to</label><input id="file-dest" placeholder="src/renamed.py">
+                  <button id="file-move" class="secondary">Move / rename</button>
+                </div>
+              </section>
+            </div>
+          </section>
+
+          <!-- STEP 3 — branches -->
+          <section class="panel step-card">
+            <div class="step-head"><span class="step-num">3</span><div><h2>Branches & history</h2><p class="row-meta">Create a branch to try an idea safely; merge it back when it works.</p></div><button class="step-jump secondary" data-step="branches">Refresh branches</button></div>
+            <div class="split-layout">
+              <section class="panel"><h2>Local branches</h2><div class="button-row"><button id="refresh-branches" class="secondary" title="Re-read branches">Refresh</button></div><div id="branch-list" class="table-list empty-state">No branch data.</div></section>
+              <section class="panel compact-form">
+                <h2>Branch actions</h2>
+                <label for="new-branch">New branch</label><input id="new-branch" placeholder="feature/name">
+                <div class="button-row"><button id="create-branch">Create</button><button id="create-switch-branch" class="secondary">Create & switch</button></div>
+                <label for="branch-target">Branch / ref</label><input id="branch-target" placeholder="feature/name">
+                <div class="button-row"><button id="switch-branch" class="secondary">Switch</button><button id="merge-branch" class="secondary">Merge into current</button></div>
+                <div class="advanced-only tool-drawer">
+                  <button id="rename-branch" class="secondary">Rename current to target</button>
+                  <button id="delete-branch" class="danger">Delete target branch</button>
+                  <button id="delete-remote-branch" class="danger-outline">Delete target branch on remote</button>
+                  <button id="rebase-branch" class="danger-outline">Rebase current onto target</button>
+                  <hr>
+                  <label for="branch-tool">More tools</label>
+                  <select id="branch-tool" data-drawer="branch">
+                    <option value="">Pick a tool…</option>
+                    <option value="rewrites">History rewrites (danger zone)</option>
+                    <option value="cleanup">Working tree cleanup</option>
+                    <option value="recovery">Recovery &amp; history</option>
+                  </select>
+
+                  <div class="tool-pane" data-tool="rewrites" hidden>
+                    <h3>History rewrites (danger zone)</h3>
+                    <div class="button-row"><button id="reset-soft" class="secondary">Reset soft to target</button><button id="reset-mixed" class="secondary">Reset mixed to target</button><button id="reset-hard" class="danger">Reset hard to target</button></div>
+                  </div>
+
+                  <div class="tool-pane" data-tool="cleanup" hidden>
+                    <h3>Working tree cleanup</h3>
+                    <div class="button-row"><button id="clean-preview" class="secondary">Preview untracked cleanup</button><button id="clean-apply" class="danger">Delete untracked files</button></div>
+                    <div id="clean-preview-list" class="history-list"></div>
+                    <div class="button-row"><button id="discard-selected" class="danger-outline">Discard selected file changes</button></div>
+                  </div>
+
+                  <div class="tool-pane" data-tool="recovery" hidden>
+                    <h3>Recovery &amp; history</h3>
+                    <button id="recovery-branch" class="secondary">Create recovery checkpoint</button>
+                    <label for="history-sha">Commit SHA</label><input id="history-sha" placeholder="commit SHA">
+                    <div class="button-row"><button id="revert-commit" class="secondary">Revert</button><button id="cherry-pick" class="secondary">Cherry-pick</button></div>
+                    <button id="reflog-load" class="secondary">Show reflog (recent HEAD positions)</button>
+                    <div id="reflog-list" class="history-list"></div>
+                    <label for="restore-branch-name">Restore as branch</label><input id="restore-branch-name" placeholder="recovered-branch">
+                    <button id="restore-branch" class="secondary">Restore selected SHA as branch</button>
+                  </div>
+                </div>
+                <h3>Recent commits</h3>
+                <details class="history-filters">
+                  <summary>Narrow the history</summary>
+                  <div class="form-row"><label for="history-search">Message contains</label><input id="history-search" placeholder="fix, revert, WIP…"></div>
+                  <div class="form-row"><label for="history-author">Author contains</label><input id="history-author" placeholder="name or email"></div>
+                  <div class="form-row"><label for="history-since">Changed since</label><input id="history-since" type="date"></div>
+                  <div class="form-row"><label for="history-until">Changed until</label><input id="history-until" type="date"></div>
+                  <div class="form-row"><label for="history-path">Only this file/folder</label><input id="history-path" placeholder="src/ or README.md"></div>
+                  <div class="form-row"><label class="checkbox-label" for="history-all-refs"><input id="history-all-refs" type="checkbox"> Include commits from every branch</label></div>
+                  <div class="button-row"><button id="history-filter-apply">Apply filters</button><button id="history-filter-clear" class="secondary">Clear</button><button id="history-more" class="secondary">Load more</button></div>
+                </details>
+                <div id="history-list" class="history-list"></div>
+                <div id="commit-detail" class="commit-detail hidden">
+                  <div class="table-toolbar"><strong id="commit-detail-title">Commit</strong><button id="commit-detail-close" class="secondary">Close</button></div>
+                  <p id="commit-detail-meta" class="row-meta"></p>
+                  <pre id="commit-detail-patch" class="diff-view"></pre>
+                </div>
+              </section>
+            </div>
+          </section>
+
+          <!-- STEP 4 — upload to GitHub -->
+          <section class="panel step-card">
+            <div class="step-head"><span class="step-num">4</span><div><h2>Upload to GitHub (push & pull)</h2><p class="row-meta">Send your commits to GitHub, or bring others' work down.</p></div><button class="step-jump secondary" data-step="sync">Refresh sync</button></div>
+            <div class="split-layout">
+              <section class="panel"><h2>Remotes</h2><div id="remote-list" class="table-list empty-state">No remotes.</div></section>
+              <section class="panel compact-form">
+                <h2>Sync</h2>
+                <label for="sync-remote">Remote</label><input id="sync-remote" value="origin">
+                <label for="sync-branch">Branch (optional)</label><input id="sync-branch" placeholder="current branch">
+                <div class="button-row"><button id="fetch-button" class="secondary">Fetch</button><button id="pull-button" class="secondary">Pull</button><button id="push-button">Push</button></div>
+                <button id="force-push-button" data-action="force-push" class="advanced-only danger">Force push with lease</button>
+                <!-- Seven tools used to sit stacked in this one column, which
+                     made the panel a wall of inputs you had to scroll past to
+                     reach the next thing. One picker, one tool on screen. -->
+                <div class="advanced-only tool-drawer">
+                  <hr>
+                  <label for="sync-tool">More tools</label>
+                  <select id="sync-tool" data-drawer="sync">
+                    <option value="">Pick a tool…</option>
+                    <option value="remotes">Remote manager</option>
+                    <option value="stash">Stash</option>
+                    <option value="tags">Tags</option>
+                    <option value="gitignore">.gitignore</option>
+                    <option value="lfs">Git LFS</option>
+                    <option value="worktrees">Worktrees</option>
+                    <option value="trash">Recoverable file trash</option>
+                    <option value="investigate">Blame, bisect, notes, repo health</option>
+                    <option value="history-edit">Clean up history</option>
+                    <option value="submodules">Submodules</option>
+                  </select>
+                  <div class="button-row"><button id="refresh-sync" class="secondary" title="Re-read remotes, branch and stash state">Refresh</button></div>
+
+                  <div class="tool-pane" data-tool="remotes" hidden>
+                    <h3>Remote manager</h3>
+                    <label for="remote-name">Name</label><input id="remote-name" value="origin">
+                    <label for="remote-url">URL</label><input id="remote-url" placeholder="https://github.com/owner/repo.git">
+                    <div class="button-row"><button id="remote-add" class="secondary">Add</button><button id="remote-set" class="secondary">Set URL</button><button id="remote-set-push" class="secondary">Set push URL</button><button id="remote-remove" class="danger-outline">Remove</button></div>
+                    <div class="button-row"><button id="remote-test" class="secondary">Test connectivity</button><button id="remote-open-github" class="secondary">Open on GitHub</button><button id="remote-set-default" class="secondary">Set as default</button><button id="remote-prune" class="secondary">Prune deleted branches</button></div>
+                    <div class="button-row"><button id="remote-show" class="secondary">Show remote details</button><button id="remote-set-head" class="secondary">Set remote HEAD branch</button></div>
+                    <label for="remote-rename-to">Rename remote to</label>
+                    <div class="inline-control"><input id="remote-rename-to" placeholder="upstream"><button id="remote-rename" class="secondary">Rename</button></div>
+                    <pre id="remote-detail" class="log-view"></pre>
+                    <div class="button-row"><button id="fetch-all" class="secondary">Fetch every remote</button><button id="push-all" class="secondary">Push every branch</button><button id="push-tags" class="secondary">Push every tag</button></div>
+                  </div>
+
+                  <div class="tool-pane" data-tool="stash" hidden>
+                    <h3>Stash</h3>
+                    <label for="stash-message">Stash name</label><input id="stash-message" placeholder="WIP login page">
+                    <label class="switch-row" for="stash-include-untracked"><span>Include untracked files</span><input id="stash-include-untracked" type="checkbox" checked></label>
+                    <div class="button-row"><button id="stash-save" class="secondary">Stash working tree</button><button id="stash-pop" class="secondary">Pop latest stash</button></div>
+                    <div id="stash-list" class="table-list empty-state">No stashes.</div>
+                    <label for="stash-branch-name">Branch name (for "Branch" action)</label><input id="stash-branch-name" placeholder="from-stash">
+                  </div>
+
+                  <div class="tool-pane" data-tool="tags" hidden>
+                    <h3>Tags</h3>
+                    <label for="tag-name">Tag</label><input id="tag-name" placeholder="v1.0.0">
+                    <div class="button-row"><button id="tag-create" class="secondary">Create tag</button><button id="tag-push" class="secondary">Push tag</button><button id="tag-list" class="secondary">List tags</button></div>
+                    <div class="button-row"><button id="tag-delete" class="danger-outline">Delete local tag</button><button id="tag-delete-remote" class="danger-outline">Delete remote tag</button></div>
+                  </div>
+
+                  <div class="tool-pane" data-tool="gitignore" hidden>
+                    <h3>.gitignore manager</h3>
+                    <div class="button-row"><button id="gitignore-load" class="secondary">View .gitignore</button></div>
+                    <label for="gitignore-patterns">Patterns to add (one per line)</label>
+                    <textarea id="gitignore-patterns" rows="3" placeholder="*.log&#10;build/"></textarea>
+                    <button id="gitignore-add" class="secondary">Add patterns</button>
+                    <pre id="gitignore-content" class="log-view"></pre>
+                  </div>
+
+                  <div class="tool-pane" data-tool="lfs" hidden>
+                    <h3>Git LFS</h3>
+                    <button id="lfs-refresh" class="secondary">Check LFS status</button>
+                    <div id="lfs-tracked" class="table-list empty-state">Not checked yet.</div>
+                    <label for="lfs-pattern">Pattern</label><input id="lfs-pattern" placeholder="*.psd">
+                    <div class="button-row"><button id="lfs-track" class="secondary">Track</button><button id="lfs-untrack" class="danger-outline">Untrack</button></div>
+                    <h4>LFS objects</h4>
+                    <p class="row-meta">Tracking a pattern does not move the files themselves. These do.</p>
+                    <div class="button-row"><button id="lfs-objects" class="secondary">List LFS files</button><button id="lfs-pull" class="secondary">Download LFS files</button><button id="lfs-push" class="secondary">Upload LFS files</button><button id="lfs-prune" class="danger-outline">Prune local cache</button></div>
+                    <div id="lfs-objects-list" class="table-list empty-state">Not listed yet.</div>
+                  </div>
+
+                  <div class="tool-pane" data-tool="investigate" hidden>
+                    <h3>Investigate</h3>
+                    <label for="blame-path">File to blame</label><input id="blame-path" placeholder="src/app.py">
+                    <div class="button-row"><button id="blame-load" class="secondary">Who changed each line?</button></div>
+                    <div id="blame-list" class="history-list"></div>
+                    <h4>Find the commit that broke something</h4>
+                    <div id="bisect-panel" class="notice hidden">
+                      <p id="bisect-state" class="row-meta"></p>
+                      <div class="button-row"><button id="bisect-good" class="secondary">This commit is good</button><button id="bisect-bad" class="secondary">This commit is bad</button><button id="bisect-stop" class="danger-outline">Stop bisect</button></div>
+                    </div>
+                    <label for="bisect-ref">Known-bad commit</label><input id="bisect-ref" value="HEAD" placeholder="HEAD or a SHA">
+                    <div class="button-row"><button id="bisect-start" class="secondary">Start bisect</button></div>
+                    <h4>HEAD and history shape</h4>
+                    <p class="row-meta">An orphan branch shares no commits with the current one. Detaching HEAD leaves you on a commit rather than a branch, which is how you inspect an old state without moving anything.</p>
+                    <div class="button-row"><button id="switch-orphan" class="secondary">Start a history-free branch</button><button id="switch-detach" class="secondary">Detach HEAD</button></div>
+                    <h4>Commit notes</h4>
+                    <label for="notes-ref">Commit</label><input id="notes-ref" placeholder="HEAD or a SHA">
+                    <label for="notes-text">Note</label><textarea id="notes-text" rows="3" placeholder="why this commit exists"></textarea>
+                    <div class="button-row"><button id="notes-add" class="secondary">Save note</button><button id="notes-list" class="secondary">List notes</button><button id="notes-show" class="secondary">Show note on commit</button><button id="notes-remove" class="danger-outline">Remove note</button></div>
+                    <div id="notes-list-box" class="table-list empty-state">No notes loaded.</div>
+                    <h4>Repository health</h4>
+                    <div class="button-row"><button id="repo-describe" class="secondary">Describe HEAD</button><button id="repo-count" class="secondary">Object counts</button><button id="repo-fsck" class="secondary">Check for problems</button><button id="repo-gc" class="secondary">Repack (gc)</button><button id="repo-prune" class="secondary">Prune unreachable (dry run)</button><button id="bisect-state-refresh" class="secondary">Refresh bisect</button></div>
+                    <pre id="repo-health-output" class="log-view"></pre>
+                    <h4>Git hooks</h4>
+                    <p class="row-meta">Listing and reading hooks only inspects them. Enabling one arms real code, so that is always a separate deliberate click — and nothing here ever runs a hook.</p>
+                    <div class="button-row"><button id="hooks-refresh" class="secondary">List hooks</button></div>
+                    <div id="hooks-list" class="table-list empty-state">Not listed yet.</div>
+                    <label for="hook-name">Hook</label><input id="hook-name" list="hook-name-options" placeholder="pre-commit" autocomplete="off" spellcheck="false">
+                    <datalist id="hook-name-options"></datalist>
+                    <div class="button-row"><button id="hook-show" class="secondary">Read hook</button><button id="hook-enable" class="secondary">Enable</button><button id="hook-disable" class="secondary">Disable</button></div>
+                    <label for="hook-editor">Hook content (saving never enables it)</label><textarea id="hook-editor" rows="6" spellcheck="false" placeholder="#!/bin/sh"></textarea>
+                    <button id="hook-save" class="secondary">Save as disabled</button>
+                  </div>
+
+                  <div class="tool-pane" data-tool="history-edit" hidden>
+                    <h3>Clean up history before a pull request</h3>
+                    <p class="row-meta">Squash fixups, drop a mistake, or reword a subject — without a text editor. A recovery branch is created first.</p>
+                    <label for="rebase-upstream">Rebase onto</label><input id="rebase-upstream" placeholder="main">
+                    <div class="button-row"><button id="rebase-plan-load" class="secondary">Load commits to reshape</button></div>
+                    <div id="rebase-plan" class="table-list empty-state">Load a plan first.</div>
+                    <label for="rebase-message">Replacement message (for reword)</label><input id="rebase-message" placeholder="new commit subject">
+                    <div class="button-row"><button id="rebase-plan-apply" class="secondary">Apply plan</button><button id="rebase-plan-reset" class="secondary">Reset selections</button></div>
+                    <h4>Commits not yet upstream</h4>
+                    <label for="cherry-upstream">Compare against</label><input id="cherry-upstream" placeholder="origin/main">
+                    <button id="cherry-load" class="secondary">Show pending commits</button>
+                    <div id="cherry-list" class="table-list empty-state">Not checked.</div>
+                    <h4>Replace objects (local view of history, reversible)</h4>
+                    <p class="row-meta">Shows one commit in place of another everywhere git displays history, without rewriting anything. Deleting the replacement restores the original view.</p>
+                    <div class="button-row"><button id="replace-refresh" class="secondary">List replacements</button></div>
+                    <div id="replace-list" class="table-list empty-state">None.</div>
+                    <label for="replace-original">Original commit</label><input id="replace-original" placeholder="SHA to hide">
+                    <label for="replace-replacement">Replacement commit</label><input id="replace-replacement" placeholder="SHA to show instead">
+                    <div class="button-row"><button id="replace-create" class="secondary">Create replacement</button><button id="replace-delete" class="danger-outline">Delete replacement</button></div>
+                    <h4>Grafts (legacy, replace supersedes)</h4>
+                    <p class="row-meta">Old repositories may still carry <code>.git/info/grafts</code>. Each line is a commit followed by its replacement parents.</p>
+                    <div class="button-row"><button id="grafts-refresh" class="secondary">Read grafts file</button></div>
+                    <label for="grafts-editor">Grafts file content</label><textarea id="grafts-editor" rows="3" spellcheck="false" placeholder="<commit> <parent>…"></textarea>
+                    <div class="button-row"><button id="grafts-save" class="danger-outline">Rewrite grafts file</button></div>
+                    <h4>Rewrite history (git-filter-repo)</h4>
+                    <p class="row-meta">Deletes files or oversized blobs from every commit. Every SHA after the first change moves, so the result must be force-pushed. There is deliberately no filter-branch button: git itself warns against it.</p>
+                    <div class="button-row"><button id="filter-repo-check" class="secondary">Check availability</button></div>
+                    <div id="filter-repo-status" class="row-meta">Not checked.</div>
+                    <label for="filter-repo-paths">Paths to delete from history (one per line)</label><textarea id="filter-repo-paths" rows="3" spellcheck="false" placeholder="secrets.env"></textarea>
+                    <div class="button-row"><button id="filter-repo-strip-paths" class="danger-outline">Delete paths from history</button></div>
+                    <label for="filter-repo-size">Blob size threshold</label><input id="filter-repo-size" placeholder="10M">
+                    <div class="button-row"><button id="filter-repo-strip-blobs" class="danger-outline">Delete bigger blobs from history</button></div>
+                  </div>
+
+                  <div class="tool-pane" data-tool="submodules" hidden>
+                    <h3>Submodules</h3>
+                    <p class="row-meta">Nested repositories pinned at one commit. After cloning, empty folders usually mean the submodules were never initialized — Update fixes that.</p>
+                    <div class="button-row"><button id="submodule-refresh" class="secondary">List submodules</button><button id="submodule-update" class="secondary">Update (init + checkout)</button><button id="submodule-sync" class="secondary">Sync URLs</button></div>
+                    <div id="submodule-list" class="table-list empty-state">Not listed yet.</div>
+                    <label for="submodule-url">Repository URL</label><input id="submodule-url" placeholder="https://github.com/owner/lib.git">
+                    <label for="submodule-path">Path in this repo</label><input id="submodule-path" placeholder="libs/lib">
+                    <div class="button-row"><button id="submodule-add" class="secondary">Add submodule</button></div>
+                  </div>
+
+                  <div class="tool-pane" data-tool="worktrees" hidden>
+                    <h3>Worktrees</h3>
+                    <label for="worktree-path">Worktree folder</label><input id="worktree-path" placeholder="C:\\Projects\\feature-worktree">
+                    <label for="worktree-branch">Branch</label><input id="worktree-branch" placeholder="feature/name">
+                    <div class="button-row"><button id="worktree-add" class="secondary">Add worktree</button><button id="worktree-remove" class="danger-outline">Remove worktree</button></div>
+                    <div class="button-row"><button id="worktree-prune" class="secondary">Prune stale entries</button><button id="worktree-lock" class="secondary">Lock / unlock</button></div>
+                  </div>
+
+                  <div class="tool-pane" data-tool="trash" hidden>
+                    <h3>Recoverable file trash</h3>
+                    <button id="trash-list" class="secondary">List recoverable files</button>
+                    <label for="trash-path">Project file</label><input id="trash-path" placeholder="path/to/file">
+                    <div class="button-row"><button id="trash-file" class="danger-outline">Move to recoverable trash</button><button id="trash-restore" class="secondary">Restore selected trash ID</button></div>
+                    <label for="trash-id">Trash ID</label><input id="trash-id" placeholder="trash entry id">
+                  </div>
+
+                  <pre id="git-advanced-output" class="log-view">Advanced Git results appear here.</pre>
+                </div>
+              </section>
+            </div>
+          </section>
+
+          <!-- STEP 5 — one-click quick push -->
+          <section class="panel step-card">
+            <div class="step-head"><span class="step-num">5</span><div><h2>One-click: commit everything & push</h2><p class="row-meta">The common flow in a single button. Never uses plain force push.</p></div></div>
+            <div class="quick-push-grid">
+              <div><label for="quick-remote">Repository / remote URL</label><input id="quick-remote" placeholder="https://github.com/owner/repo.git"></div>
+              <div><label for="quick-name">Commit name</label><input id="quick-name" placeholder="Your name"></div>
+              <div><label for="quick-email">Commit email</label><input id="quick-email" type="email" placeholder="you@example.com"></div>
+              <div><label for="quick-branch-mode">Push branch</label><select id="quick-branch-mode"><option value="current">Current branch</option><option value="main">main</option><option value="new">Create / use new branch</option></select></div>
+              <div id="quick-new-branch-wrap" class="hidden"><label for="quick-new-branch">New branch</label><input id="quick-new-branch" placeholder="feature/my-change"></div>
+              <div class="quick-message-field"><label for="quick-message">Commit message</label><input id="quick-message" placeholder="Describe the change"></div>
+            </div>
+            <div class="form-row"><span class="row-meta">GitHub authentication stays with Git Credential Manager / gh. Email here is commit identity only. Large repositories use real Git operations, so network pushes can take several minutes.</span><button id="quick-push">Commit & Push</button></div>
+          </section>
+
+          <section class="panel compact-form">
+            <h2>One-click shortcuts</h2>
+            <p class="row-meta">Everyday command sequences in one click — each step reports progress and stops on the first error. Details stay in the numbered steps above.</p>
+            <div class="form-row grow"><label for="flow-branch">1 · Feature branch</label><input id="flow-branch" placeholder="feature/my-change"><button id="flow-start-feature" class="secondary">Create & switch</button></div>
+            <div class="form-row grow"><label for="flow-message">2 · Publish</label><input id="flow-message" placeholder="Commit message — commits staged changes, pushes, opens a PR"><button id="flow-publish" class="secondary">Commit, push & PR</button></div>
+            <div class="form-row"><span class="row-meta">3 · Sync: fetch with prune, then pull from origin.</span><button id="flow-sync" class="secondary">Sync from origin</button></div>
+          </section>
+
+          <!-- STEP 6 — GitHub management -->
+          <section class="panel step-card">
+            <div class="step-head"><span class="step-num">6</span><div><h2>Manage it on GitHub</h2><p class="row-meta">Pull requests, issues, releases, Actions and settings — via your GitHub account.</p></div></div>
+            <section class="panel github-connection">
+              <div class="form-row grow"><label for="github-repo">Repository</label><input id="github-repo" placeholder="owner/repo or enterprise.host/owner/repo"><button id="github-inspect">Inspect</button></div>
+              <div id="github-repo-info" class="notice">No repository loaded.</div>
+            </section>
+            <section class="panel compact-form">
+              <div id="github-signin" class="signin-card">
+                <h2>Continue with GitHub</h2>
+                <p class="row-meta">Sign in once and every GitHub feature unlocks — pull requests, issues, releases, Actions, secrets and collaborators. Your credentials are stored by GitHub CLI, never by this app.</p>
+                <div class="button-row">
+                  <button id="github-signin-start" class="signin-primary">Continue with GitHub</button>
+                  <button id="github-signin-open" class="secondary hidden">Open github.com/login/device</button>
+                  <button id="github-signin-check" class="secondary hidden">I have approved it — check</button>
+                  <button id="github-signin-cancel" class="secondary hidden">Cancel</button>
+                  <button id="accounts-refresh" class="secondary hidden">Refresh accounts</button>
+                </div>
+                <div id="github-device" class="device-box hidden">
+                  <p class="row-meta">Step 1 — copy this one-time code:</p>
+                  <div class="device-code-row"><code id="github-device-code">--------</code><button id="github-device-copy" class="text-button">Copy</button></div>
+                  <p id="github-device-message" class="row-meta"></p>
+                </div>
+                <p id="github-signed-in" class="signin-ok hidden"></p>
+                <div id="accounts-list" class="table-list empty-state hidden">No authenticated accounts found.</div>
+              </div>
+              <details class="setup-details">
+              <summary><h2 class="summary-heading">Other ways to sign in</h2></summary>
+              <ol class="setup-steps">
+                <li><strong>Install GitHub CLI</strong> (once): run <code>winget install GitHub.cli</code> in a terminal, then reopen this app. <button id="copy-winget" class="text-button">Copy command</button></li>
+                <li><strong>Create a token:</strong> open github.com, your avatar, Settings, Developer settings, Personal access tokens, Tokens (classic), Generate new token. Note “GitRepoWorkbench”, expiry 30 days, tick <code>repo</code> and <code>workflow</code>, Generate, then Copy — it shows only once.</li>
+                <li><strong>Paste it below</strong> and sign in. The token goes straight to gh's own credential store — this app never saves it, and the field clears itself.</li>
+              </ol>
+              <div class="form-row grow"><label for="auth-host">Host</label><input id="auth-host" value="github.com" autocomplete="off" spellcheck="false"></div>
+              <label for="auth-token">Personal access token</label>
+              <div class="inline-control"><input id="auth-token" type="password" autocomplete="off" spellcheck="false" placeholder="Paste token — clears after sign-in"><button id="github-auth-token">Sign in with token</button></div>
+              <p class="row-meta">Prefer a token, or you use a company GitHub Enterprise Server? Either works — the button above is just the quickest route.</p>
+              </details>
+            </section>
+            <div class="github-grid">
+              <section class="panel compact-form">
+                <h2>Pull requests</h2>
+                <button id="load-prs" class="secondary">Refresh PRs</button><div id="pr-list" class="table-list"></div>
+                <label for="pr-title">New PR title</label><input id="pr-title"><label for="pr-body">Body</label><textarea id="pr-body" rows="3"></textarea>
+                <div class="form-row"><input id="pr-base" value="main" aria-label="Base branch"><input id="pr-head" placeholder="head branch" aria-label="Head branch"><button id="create-pr">Create PR</button></div>
+                <div class="advanced-only compact-form">
+                  <label for="pr-number">PR number</label><input id="pr-number" type="number" min="1">
+                  <div class="button-row"><button id="pr-view" class="secondary">View</button><button id="pr-edit" class="secondary">Edit title/body</button><button id="pr-checks" class="secondary">Checks</button></div>
+                  <div class="button-row"><button id="pr-close" class="danger-outline">Close</button><button id="pr-reopen" class="secondary">Reopen</button><button id="pr-merge">Merge</button></div>
+                </div>
+              </section>
+              <section class="panel compact-form">
+                <h2>Issues</h2>
+                <button id="load-issues" class="secondary">Refresh issues</button><div id="issue-list" class="table-list"></div>
+                <label for="issue-title">New issue title</label><input id="issue-title"><label for="issue-body">Body</label><textarea id="issue-body" rows="3"></textarea><button id="create-issue">Create issue</button>
+                <div class="advanced-only compact-form">
+                  <label for="issue-number">Issue number</label><input id="issue-number" type="number" min="1">
+                  <label for="issue-comment-body">Comment</label><input id="issue-comment-body" placeholder="Comment text">
+                  <div class="button-row"><button id="issue-view" class="secondary">View</button><button id="issue-edit" class="secondary">Edit title/body</button><button id="issue-comment" class="secondary">Comment</button></div>
+                  <div class="button-row"><button id="issue-close" class="danger-outline">Close</button><button id="issue-reopen" class="secondary">Reopen</button></div>
+                </div>
+              </section>
+              <section class="panel compact-form">
+                <h2>Releases</h2>
+                <button id="load-releases" class="secondary">Refresh releases</button><div id="release-list" class="table-list"></div>
+                <label for="release-tag">Tag</label><input id="release-tag" placeholder="v1.0.0"><label for="release-title">Title</label><input id="release-title"><label for="release-notes">Notes</label><textarea id="release-notes" rows="3"></textarea><button id="create-release">Create release</button>
+                <div class="advanced-only compact-form">
+                  <div class="button-row"><button id="release-view" class="secondary">View</button><button id="release-edit" class="secondary">Edit</button><button id="release-delete" class="danger-outline">Delete</button></div>
+                  <label for="release-file">Asset file path</label><input id="release-file" placeholder="C:\\path\\asset.zip">
+                  <label for="release-directory">Download folder</label><input id="release-directory" placeholder="C:\\Downloads">
+                  <div class="button-row"><button id="release-upload" class="secondary">Upload asset</button><button id="release-download" class="secondary">Download assets</button></div>
+                </div>
+              </section>
+            </div>
+            <section id="repo-admin-panel" class="panel advanced-only compact-form">
+              <h2>Repository administration</h2>
+              <div class="admin-grid">
+                <div><label for="repo-create-name">Create repository</label><input id="repo-create-name" placeholder="owner/new-repo"><label for="repo-create-visibility">Visibility</label><select id="repo-create-visibility"><option>private</option><option>public</option><option>internal</option></select><button id="repo-create">Create</button></div>
+                <div><label for="repo-rename-name">Rename repository</label><input id="repo-rename-name" placeholder="new-name"><button id="repo-rename" class="danger-outline">Rename</button></div>
+                <div><label>Lifecycle</label><button id="repo-archive" class="advanced-only danger-outline">Archive</button><button id="repo-unarchive" class="secondary">Unarchive</button><button id="repo-delete" data-action="repo-delete" class="danger">Delete repository</button></div>
+                <div><label>Transfer ownership</label><button id="repo-transfer" class="secondary">Open transfer page on GitHub</button></div>
+              </div>
+            </section>
+            <section class="panel advanced-only">
+              <h2>Actions & access</h2>
+              <div class="button-row"><button id="load-workflows" class="secondary">Workflows</button><button id="load-runs" class="secondary">Recent runs</button><button id="load-collaborators" class="secondary">Collaborators</button><button id="load-contributors" class="secondary">Contributors</button></div>
+              <div class="button-row"><button id="setup-git-auth" class="secondary">Set up Git authentication (gh credential helper)</button><button id="ssh-key-load" class="secondary">List my SSH keys</button></div>
+              <div class="inline-control"><label for="ssh-key-input" class="sr-only">SSH public key</label><input id="ssh-key-input" type="text" placeholder="ssh-ed25519 AAAA... user@host (public key only)"><button id="ssh-key-add" class="secondary">Add SSH key</button></div>
+              <button id="load-invitations" class="secondary">Pending invitations</button>
+              <div id="invitation-list" class="table-list empty-state">Not checked yet.</div>
+
+              <!-- The rest of the GitHub surface, so nothing has to be done in
+                   a terminal: secrets, variables, Actions runs, collaborator
+                   changes, review decisions and account switching. -->
+              <div class="tool-drawer">
+                <hr>
+                <label for="github-tool">More GitHub tools</label>
+                <select id="github-tool" data-drawer="github">
+                  <option value="">Pick a tool…</option>
+                  <option value="gh-repos">My repositories &amp; settings</option>
+                  <option value="gh-secrets">Secrets &amp; variables</option>
+                  <option value="gh-runs">Actions runs</option>
+                  <option value="gh-collab">Collaborators</option>
+                    <option value="gh-review">PR review &amp; update</option>
+                    <option value="gh-account">Account</option>
+                    <option value="gh-gists">Gists</option>
+                    <option value="gh-protection">Branch protection &amp; rulesets</option>
+                    <option value="gh-orgs">Organization &amp; teams</option>
+                    <option value="gh-transfer">Transfer ownership</option>
+                    <option value="gh-deploy">Pages, environments &amp; deployments</option>
+                    <option value="gh-codespaces">Codespaces</option>
+                    <option value="gh-api">REST API console</option>
+                  </select>
+
+                <div class="tool-pane" data-tool="gh-repos" hidden>
+                  <h3>My repositories &amp; settings</h3>
+                  <div class="form-row grow"><label for="repo-list-owner">Owner (blank = you)</label><input id="repo-list-owner" placeholder="octocat"><button id="repo-list-load" class="secondary">List repositories</button></div>
+                  <label for="repo-edit-description">Description</label><input id="repo-edit-description" placeholder="What this repository is">
+                  <label for="repo-edit-homepage">Homepage</label><input id="repo-edit-homepage" placeholder="https://example.com">
+                  <label for="repo-edit-visibility">Visibility</label>
+                  <select id="repo-edit-visibility"><option value="">Leave unchanged</option><option value="private">private</option><option value="public">public</option><option value="internal">internal</option></select>
+                  <button id="repo-edit-apply" class="secondary">Apply to the repository above</button>
+                </div>
+
+                <div class="tool-pane" data-tool="gh-secrets" hidden>
+                  <h3>Secrets &amp; variables</h3>
+                  <p class="row-meta">Values go straight to GitHub over <code>gh</code>. This app never stores or logs them.</p>
+                  <label for="secret-name">Name</label><input id="secret-name" placeholder="API_TOKEN">
+                  <label for="secret-value">Value</label><input id="secret-value" type="password" autocomplete="off" placeholder="Value — cleared after it is sent">
+                  <div class="button-row"><button id="secret-list" class="secondary">List secrets</button><button id="secret-set" class="secondary">Set secret</button><button id="secret-delete" class="danger-outline">Delete secret</button></div>
+                  <label for="variable-name">Variable name</label><input id="variable-name" placeholder="BUILD_ENV">
+                  <label for="variable-value">Variable value</label><input id="variable-value" placeholder="production">
+                  <div class="button-row"><button id="variable-list" class="secondary">List variables</button><button id="variable-set" class="secondary">Set variable</button><button id="variable-delete" class="danger-outline">Delete variable</button></div>
+                </div>
+
+                <div class="tool-pane" data-tool="gh-runs" hidden>
+                  <h3>Actions runs</h3>
+                  <div class="form-row grow"><label for="workflow-name">Workflow file / name</label><input id="workflow-name" placeholder="ci.yml"><button id="workflow-dispatch" class="secondary">Run workflow</button></div>
+                  <label for="workflow-ref">Ref (optional)</label><input id="workflow-ref" placeholder="main">
+                  <label for="run-id">Run ID</label><input id="run-id" type="number" min="1">
+                  <div class="button-row"><button id="run-view" class="secondary">View run</button><button id="run-rerun" class="secondary">Re-run</button><button id="run-rerun-failed" class="secondary">Re-run failed jobs</button><button id="run-cancel" class="danger-outline">Cancel run</button></div>
+                </div>
+
+                <div class="tool-pane" data-tool="gh-collab" hidden>
+                  <h3>Collaborators</h3>
+                  <label for="collab-user">GitHub username</label><input id="collab-user" placeholder="octocat">
+                  <label for="collab-permission">Permission</label>
+                  <select id="collab-permission"><option value="pull">pull (read)</option><option value="triage">triage</option><option value="push" selected>push (write)</option><option value="maintain">maintain</option><option value="admin">admin</option></select>
+                  <div class="button-row"><button id="collab-add" class="secondary">Invite / update</button><button id="collab-remove" class="danger-outline">Remove access</button></div>
+                </div>
+
+                <div class="tool-pane" data-tool="gh-review" hidden>
+                  <h3>PR review &amp; update</h3>
+                  <p class="row-meta">Uses the PR number from the Pull requests panel above.</p>
+                  <label for="review-body">Review comment</label><textarea id="review-body" rows="3" placeholder="What you want to say on the PR"></textarea>
+                  <div class="button-row"><button id="review-approve" class="secondary">Approve</button><button id="review-comment" class="secondary">Comment</button><button id="review-request-changes" class="danger-outline">Request changes</button></div>
+                  <div class="button-row"><button id="pr-update-branch" class="secondary">Update branch from base</button><button id="pr-update-branch-rebase" class="secondary">Update by rebase</button></div>
+                </div>
+
+                <div class="tool-pane" data-tool="gh-account" hidden>
+                  <h3>Account</h3>
+                    <div class="button-row"><button id="gh-version" class="secondary">gh version</button><button id="gh-auth-status" class="secondary">Who am I</button><button id="gh-logout" class="danger-outline">Sign out of this host</button></div>
+                  </div>
+
+                  <div class="tool-pane" data-tool="gh-gists" hidden>
+                    <h3>Gists</h3>
+                    <div class="button-row"><button id="gist-list" class="secondary">My gists</button><button id="gist-list-public" class="secondary">Public gists</button></div>
+                    <div id="gist-list-box" class="table-list empty-state">No gists loaded yet.</div>
+                    <label for="gist-id">Gist id (from its URL)</label><input id="gist-id" placeholder="a1b2c3d4e5f6">
+                    <div class="button-row"><button id="gist-view" class="secondary">Open gist</button><button id="gist-delete" class="danger-outline">Delete gist</button></div>
+                    <label for="gist-description">Description</label><input id="gist-description" placeholder="What this gist is for">
+                    <label for="gist-files">Files</label>
+                    <textarea id="gist-files" rows="6" placeholder="notes.md&#10;# Notes&#10;first line&#10;&#10;run.py&#10;print(&quot;hi&quot;)"></textarea>
+                    <p class="row-meta">A filename on the first line of each block, then its content. Separate files with a blank line.</p>
+                    <label class="switch-row" for="gist-public"><span>Public gist</span><input id="gist-public" type="checkbox"></label>
+                    <div class="button-row"><button id="gist-create" class="secondary">Create gist</button><button id="gist-update" class="secondary">Update gist</button></div>
+                    <label for="gist-delete-file">Also remove this file (optional)</label><input id="gist-delete-file" placeholder="old.txt">
+                  </div>
+
+                  <div class="tool-pane" data-tool="gh-protection" hidden>
+                    <h3>Branch protection &amp; rulesets</h3>
+                    <p class="row-meta">Uses the repository named above. Protection changes need the typed confirmation; the ruleset list is read-only unless you create or edit one.</p>
+                    <label for="protection-branch">Branch</label><input id="protection-branch" value="main" placeholder="main">
+                    <div class="button-row"><button id="protection-get" class="secondary">Show protection</button><button id="protection-clear" class="danger-outline">Remove protection</button></div>
+                    <label class="switch-row" for="protection-enforce-admins"><span>Enforce for admins</span><input id="protection-enforce-admins" type="checkbox"></label>
+                    <label class="switch-row" for="protection-reviews"><span>Require pull request reviews</span><input id="protection-reviews" type="checkbox"></label>
+                    <label for="protection-review-count">Approvals required (1-6)</label><input id="protection-review-count" type="number" min="1" max="6" value="1">
+                    <label class="switch-row" for="protection-dismiss-stale"><span>Dismiss stale approvals</span><input id="protection-dismiss-stale" type="checkbox" checked></label>
+                    <label class="switch-row" for="protection-code-owners"><span>Require code owner review</span><input id="protection-code-owners" type="checkbox"></label>
+                    <label class="switch-row" for="protection-checks"><span>Require status checks</span><input id="protection-checks" type="checkbox"></label>
+                    <label class="switch-row" for="protection-strict"><span>Require branches up to date</span><input id="protection-strict" type="checkbox"></label>
+                    <label for="protection-check-contexts">Required checks (comma separated)</label><input id="protection-check-contexts" placeholder="ci/build, ci/test">
+                    <label for="protection-restrictions">Push restrictions (JSON, optional)</label><input id="protection-restrictions" placeholder='{"users":["octocat"],"teams":["core"]}'>
+                    <button id="protection-apply" class="secondary">Apply protection to that branch</button>
+                    <hr>
+                    <div class="button-row"><button id="load-rulesets" class="secondary">Branch rulesets</button><button id="ruleset-view" class="secondary">Open ruleset</button></div>
+                    <label for="ruleset-id">Ruleset id</label><input id="ruleset-id" type="number" min="1" placeholder="12345">
+                    <label for="ruleset-name">Ruleset name</label><input id="ruleset-name" placeholder="No force pushes">
+                    <label for="ruleset-target">Target</label>
+                    <select id="ruleset-target"><option value="branch">branch</option><option value="tag">tag</option><option value="push">push</option></select>
+                    <label for="ruleset-enforcement">Enforcement</label>
+                    <select id="ruleset-enforcement"><option value="active">active</option><option value="evaluate">evaluate</option><option value="disabled">disabled</option></select>
+                    <label for="ruleset-rules">Rules (JSON array)</label><textarea id="ruleset-rules" rows="4" placeholder='[{"type":"deletion"}]'></textarea>
+                    <div class="button-row"><button id="ruleset-create" class="secondary">Create ruleset</button><button id="ruleset-update" class="secondary">Update ruleset</button><button id="ruleset-delete" class="danger-outline">Delete ruleset</button></div>
+                  </div>
+
+                  <div class="tool-pane" data-tool="gh-orgs" hidden>
+                    <h3>Organization &amp; teams</h3>
+                    <div class="button-row"><button id="org-list" class="secondary">My organizations</button></div>
+                    <div id="org-list-box" class="table-list empty-state">No organizations loaded yet.</div>
+                    <label for="org-name">Organization login</label><input id="org-name" placeholder="octo-org">
+                    <div class="button-row"><button id="org-view" class="secondary">Organization</button><button id="org-members" class="secondary">Members</button><button id="org-teams" class="secondary">Teams</button><button id="org-invitations" class="secondary">Invitations</button></div>
+                    <label for="org-invitation-id">Invitation id</label><input id="org-invitation-id" type="number" min="1" placeholder="1234">
+                    <button id="org-invitation-cancel" class="danger-outline">Cancel that invitation</button>
+                    <label for="team-slug">Team slug</label><input id="team-slug" placeholder="core">
+                    <div class="button-row"><button id="team-view" class="secondary">Team</button></div>
+                    <label for="team-user">Username</label><input id="team-user" placeholder="octocat">
+                    <div class="button-row"><button id="team-add" class="secondary">Add to team</button><button id="team-remove" class="danger-outline">Remove from team</button></div>
+                  </div>
+
+                  <div class="tool-pane" data-tool="gh-transfer" hidden>
+                    <h3>Transfer ownership</h3>
+                    <p class="row-meta">Sends the repository named above to a new user or organization. The recipient gains full control, and a personal-account transfer cannot be undone by you afterwards.</p>
+                    <label for="transfer-owner">New owner</label><input id="transfer-owner" placeholder="octo-org">
+                    <label for="transfer-teams">Team ids for the new org (JSON array, optional)</label><input id="transfer-teams" placeholder="[1, 2]">
+                    <button id="repo-transfer-api" class="danger-outline">Transfer this repository</button>
+                    <hr>
+                    <button id="repo-transfer-check" class="secondary">Where does it live now?</button>
+                    <p class="row-meta">GitHub has no sender-side pending-transfer status: a transfer completes when the recipient accepts. This reads the repository and tells you who holds it right now.</p>
+                  </div>
+
+                  <div class="tool-pane" data-tool="gh-deploy" hidden>
+                    <h3>Pages, environments &amp; deployments</h3>
+                    <p class="row-meta">Uses the repository named above. A Pages site is public the moment it exists, so creating or removing one is confirmed.</p>
+                    <div class="button-row"><button id="pages-get" class="secondary">Pages settings</button><button id="pages-builds" class="secondary">Pages builds</button><button id="pages-build-latest" class="secondary">Latest build</button></div>
+                    <label for="pages-branch">Source branch</label><input id="pages-branch" placeholder="gh-pages">
+                    <label for="pages-build-type">Build type</label>
+                    <select id="pages-build-type"><option value="legacy">legacy (branch build)</option><option value="workflow">workflow (GitHub Actions)</option></select>
+                    <div class="button-row"><button id="pages-create" class="danger-outline">Enable Pages</button><button id="pages-update" class="secondary">Change build settings</button><button id="pages-rebuild" class="secondary">Rebuild now</button><button id="pages-delete" class="danger-outline">Remove Pages</button></div>
+                    <hr>
+                    <div class="button-row"><button id="env-list" class="secondary">Environments</button></div>
+                    <label for="env-name">Environment name</label><input id="env-name" placeholder="production">
+                    <div class="button-row"><button id="env-get" class="secondary">Environment details</button><button id="env-delete" class="danger-outline">Delete environment</button></div>
+                    <label for="env-wait-timer">Wait timer (minutes, 0-43200)</label><input id="env-wait-timer" type="number" min="0" max="43200" value="0">
+                    <label class="switch-row" for="env-prevent-self-review"><span>Prevent self-review</span><input id="env-prevent-self-review" type="checkbox"></label>
+                    <label for="env-reviewers">Reviewers (JSON array, optional)</label><input id="env-reviewers" placeholder='[{"type":"User","id":1}]'>
+                    <label for="env-branch-policy">Branch policy (JSON object, optional)</label><input id="env-branch-policy" placeholder='{"protected_branches":true}'>
+                    <button id="env-apply" class="secondary">Create or update that environment</button>
+                    <hr>
+                    <label for="deploy-env-filter">Filter by environment (optional)</label><input id="deploy-env-filter" placeholder="production">
+                    <div class="button-row"><button id="deploy-list" class="secondary">Deployments</button></div>
+                    <label for="deploy-id">Deployment id</label><input id="deploy-id" type="number" min="1" placeholder="12345">
+                    <div class="button-row"><button id="deploy-statuses" class="secondary">Its statuses</button></div>
+                    <label for="deploy-ref">Ref for a new deployment</label><input id="deploy-ref" value="main" placeholder="main">
+                    <label for="deploy-job">Required job (optional)</label><input id="deploy-job" placeholder="build">
+                    <label for="deploy-env">Environment (optional)</label><input id="deploy-env" placeholder="production">
+                    <label for="deploy-description">Description (optional)</label><input id="deploy-description" placeholder="v1.2.3">
+                    <div class="button-row"><button id="deploy-create" class="secondary">Record a deployment</button></div>
+                    <label for="deploy-state">Report status</label>
+                    <select id="deploy-state"><option value="in_progress">in_progress</option><option value="success">success</option><option value="failure">failure</option><option value="queued">queued</option><option value="pending">pending</option><option value="error">error</option><option value="inactive">inactive</option></select>
+                    <label for="deploy-target-url">Target URL (optional)</label><input id="deploy-target-url" placeholder="https://example.com">
+                    <button id="deploy-status-create" class="secondary">Report that status</button>
+                  </div>
+
+                  <div class="tool-pane" data-tool="gh-codespaces" hidden>
+                    <h3>Codespaces</h3>
+                    <p class="row-meta">Cloud dev environments. Creating, starting and stopping one can take minutes; the app waits and can be cancelled.</p>
+                    <div class="button-row"><button id="codespace-list" class="secondary">My codespaces</button><button id="codespace-machines" class="secondary">Available machines</button></div>
+                    <div id="codespace-list-box" class="table-list empty-state">No codespaces loaded yet.</div>
+                    <label for="codespace-name">Codespace name</label><input id="codespace-name" placeholder="my machine">
+                    <div class="button-row"><button id="codespace-view" class="secondary">Details</button><button id="codespace-start" class="secondary">Start</button><button id="codespace-stop" class="secondary">Stop</button><button id="codespace-delete" class="danger-outline">Delete</button></div>
+                    <hr>
+                    <label for="codespace-machine">Machine</label><input id="codespace-machine" placeholder="basicLinux32gb">
+                    <label for="codespace-ref">Ref (optional)</label><input id="codespace-ref" placeholder="main">
+                    <div class="button-row"><button id="codespace-create" class="secondary">Create for the repository above</button></div>
+                  </div>
+
+                  <div class="tool-pane" data-tool="gh-api" hidden>
+                    <h3>REST API console</h3>
+                    <p class="row-meta">The escape hatch for REST that no GitHub tool covers. It runs as your signed-in account, with exactly the permissions your token already has.</p>
+                    <label for="api-method">Method</label>
+                    <select id="api-method"><option value="GET">GET</option><option value="POST">POST</option><option value="PUT">PUT</option><option value="PATCH">PATCH</option><option value="DELETE">DELETE</option></select>
+                    <label for="api-endpoint">Path</label><input id="api-endpoint" placeholder="repos/OWNER/REPO" aria-describedby="api-endpoint-hint">
+                    <p class="row-meta" id="api-endpoint-hint">A REST path without the host, e.g. <code>user/repos</code> or <code>repos/OWNER/REPO/issues</code>.</p>
+                    <label for="api-body">Body (JSON, for POST/PUT/PATCH)</label><textarea id="api-body" rows="5" placeholder='{"title":"Found via the API console"}'></textarea>
+                    <label for="api-select">Result filter (jq, optional)</label><input id="api-select" placeholder=".[].full_name">
+                    <label class="switch-row" for="api-paginate"><span>Follow all pages (GET only)</span><input id="api-paginate" type="checkbox"></label>
+                    <button id="api-send" class="secondary">Send request</button>
+                  </div>
+                </div>
+
+              <pre id="github-advanced-output" class="log-view">Advanced GitHub results appear here.</pre>
+            </section>
+          </section>
+        </section>
+
+        <!-- ============================================================
+             FIND REPOS — describe the job, get evidence-backed matches.
+             ============================================================ -->
+        <section id="view-finder" class="view" aria-labelledby="finder-title">
+          <div class="page-heading"><div><h1 id="finder-title">Find Repos</h1><p>Describe the job. Language, stack, must-have mechanisms, and exclusions are interpreted as evidence-backed constraints.</p></div></div>
+          <form id="finder-form" class="panel finder-form">
+            <label for="finder-task">What do you need?</label>
+            <textarea id="finder-task" rows="5" placeholder="Example: Python Playwright tool that intercepts network responses and extracts HLS media URLs; avoid Selenium"></textarea>
+            <!-- Asked outright, because prose almost never names the stack and
+                 guessing it from the sentence is the difference between "some
+                 automation repo" and the one that actually fits. -->
+            <div class="finder-constraints">
+              <div>
+                <label for="finder-language">Language <span class="row-meta">optional</span></label>
+                <input id="finder-language" list="finder-language-options" autocomplete="off" spellcheck="false" placeholder="Any — e.g. Python">
+              </div>
+              <div>
+                <label for="finder-stack">Stack / libraries <span class="row-meta">optional</span></label>
+                <input id="finder-stack" list="finder-stack-options" autocomplete="off" spellcheck="false" placeholder="Any — e.g. playwright, docker">
+              </div>
+            </div>
+            <datalist id="finder-language-options">
+              <option value="Python"><option value="TypeScript"><option value="JavaScript"><option value="Go"><option value="Rust">
+              <option value="Java"><option value="Kotlin"><option value="C#"><option value="C++"><option value="Ruby"><option value="PHP"><option value="Swift"><option value="Dart">
+            </datalist>
+            <datalist id="finder-stack-options">
+              <option value="playwright"><option value="selenium"><option value="puppeteer"><option value="fastapi"><option value="django"><option value="flask">
+              <option value="react"><option value="nextjs"><option value="nodejs"><option value="express"><option value="spring boot"><option value="tokio">
+              <option value="docker"><option value="kubernetes"><option value="graphql">
+            </datalist>
+            <div class="button-row"><button id="finder-enhance" type="button" class="secondary">Enhance prompt</button><button id="finder-more-toggle" type="button" class="secondary" data-open="false">More options ▾</button></div>
+            <p id="enhance-note" class="row-meta hidden"></p>
+            <div id="finder-more" class="finder-more hidden">
+              <p class="row-meta">Too vague (very short, or no language/framework named)? Press <strong>Enhance prompt</strong> — the AI resolves the gaps itself, rewrites the field in place and tells you what it assumed. Then review and press Search GitHub.</p>
+              <div class="form-row"><span id="finder-quota" class="row-meta"></span><label for="finder-limit">Results</label><select id="finder-limit"><option>5</option><option selected>10</option><option>20</option></select></div>
+              <div class="form-row"><label for="finder-depth">Depth</label><select id="finder-depth"><option value="shallow" selected>Quick</option><option value="deep">Deep (auto-refine when empty)</option></select></div>
+              <div class="form-row"><label for="finder-models">AI model</label><div class="finder-model-row"><select id="finder-models"><option value="">Auto (best available)</option></select></div><p id="finder-models-note" class="row-meta hidden"></p></div>
+            </div>
+            <button type="submit" id="finder-search" class="finder-search-btn">Search GitHub</button>
+            <div id="finder-working" class="finder-working hidden"><span class="spinner" aria-hidden="true"></span><div class="finder-working-text"><strong id="finder-working-title">Searching…</strong><div id="finder-working-stage" class="row-meta">Preparing query…</div></div><span id="finder-working-time" class="row-meta">0s</span></div>
+          </form>
+          <section class="panel advanced-only provider-diagnostics">
+            <h2>Optional research providers</h2>
+            <p>These never own GitHub writes. BrowserCode must be verified zero-cost before use; Agent Reach is doctor-only.</p>
+            <div class="button-row"><button id="browsercode-status" class="secondary">Check BrowserCode</button><button id="browsercode-install" class="secondary">Install BrowserCode</button><button id="verify-models" class="secondary">Check live models</button><button id="agent-reach-status" class="secondary">Check Agent Reach</button><button id="agent-reach-install" class="secondary">Install agent-reach</button></div>
+            <p class="row-meta">The free tier is shared and throttles under load, so a model that answered yesterday may not answer now. <strong>Check live models</strong> probes each one and reports which are actually reachable right now.</p>
+            <!-- A ~40 MB download over two archives: without a bar this looks
+                 like the app has hung for a couple of minutes. -->
+            <div id="bcode-progress" class="install-progress hidden" role="status" aria-live="polite">
+              <div class="install-progress-head"><strong id="bcode-progress-phase">Starting install…</strong><span id="bcode-progress-pct" class="row-meta">0%</span></div>
+              <div class="install-progress-track"><div id="bcode-progress-fill" class="install-progress-fill"></div></div>
+              <p class="row-meta" id="bcode-progress-caption">Everything lands in <code>BCODE/</code> next to the app — nothing is written outside this folder.</p>
+            </div>
+            <pre id="provider-output" class="log-view">Provider diagnostics appear here.</pre>
+          </section>
+          <div id="finder-summary" class="notice hidden"></div>
+          <div id="finder-results" class="result-list"></div>
+          <div id="finder-empty" class="panel finder-empty-guide">
+            <h2>How to search</h2>
+            <ol>
+              <li><strong>Describe</strong> — write the job: language, library, and what it must do ("Python Playwright tool that intercepts network responses").</li>
+              <li><strong>Enhance (optional)</strong> — for a vague task, the AI rewrites it into clear wording; assumptions are shown and you can edit them.</li>
+              <li><strong>Search</strong> — results arrive with evidence: score, language/stack proof, missing info, and risks.</li>
+            </ol>
+            <p class="row-meta">Tip: Deep mode runs an extra broadened retrieval pass (search can take 30–60s — a live progress card is shown).</p>
+          </div>
+        </section>
+      </main>
+      <section class="panel activity-log" aria-labelledby="activity-log-title">
+        <div class="activity-log-head">
+          <h2 id="activity-log-title">Activity log</h2>
+          <span id="activity-count" class="row-meta">0 entries</span>
+          <button id="copy-log" class="text-button">Copy logs</button>
+          <button id="clear-log" class="text-button">Clear log</button>
+        </div>
+        <pre id="activity-log" class="log-view" aria-live="polite">Activity will appear here as you use the app — every operation, result, and error is recorded.</pre>
+      </section>
+      <footer class="operation-footer"><span id="operation-state">Ready</span><span id="operation-timer" class="row-meta hidden"></span></footer>
+    </div>
+  </div>
+
+  <dialog id="confirm-dialog" aria-labelledby="confirm-title">
+    <form method="dialog" id="confirm-form">
+      <h2 id="confirm-title">Confirm operation</h2>
+      <p id="confirm-message"></p>
+      <label for="confirm-token">Type the exact confirmation text</label>
+      <code id="confirm-expected"></code>
+      <input id="confirm-token" autocomplete="off" spellcheck="false">
+      <div class="dialog-actions"><button value="cancel" class="secondary">Cancel</button><button id="confirm-submit" value="default" class="danger">Continue</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="plain-confirm-dialog" aria-labelledby="plain-confirm-title">
+    <form method="dialog" id="plain-confirm-form">
+      <h2 id="plain-confirm-title">Confirm</h2>
+      <p id="plain-confirm-message"></p>
+      <div class="dialog-actions"><button value="cancel" class="secondary">Cancel</button><button value="default" class="danger">Continue</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="switch-conflict-dialog" aria-labelledby="switch-conflict-title">
+    <form method="dialog" id="switch-conflict-form">
+      <h2 id="switch-conflict-title">Uncommitted changes</h2>
+      <p id="switch-conflict-message"></p>
+      <div class="dialog-actions"><button value="cancel" class="secondary">Cancel</button><button value="stash" class="secondary">Stash &amp; switch</button><button value="merge">Carry changes</button></div>
+    </form>
+  </dialog>
+
+  <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+  <script src="/app.js" defer></script>
+</body>
+</html>

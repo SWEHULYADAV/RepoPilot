@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gitrepoworkbench"
+version = "1.0.0"
+description = "Repository intelligence + Git/GitHub workstation: evidence-backed GitHub repo discovery and a safe local Git GUI in one stdlib-only app."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { file = "LICENSE" }
+keywords = ["git", "github", "repository-search", "developer-tools", "gui"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Web Environment",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Version Control :: Git",
+    "Topic :: Software Development :: Version Control :: Git :: Tools",
+]
+# Browser-mode runtime is stdlib-only. These are optional integrations,
+# intentionally not hard dependencies:
+#   desktop shell: pywebview | EXE build: pyinstaller | tests: pytest
+dependencies = []
+
+[project.optional-dependencies]
+# pythonnet is what lets pywebview host WebView2 in a real window on Windows;
+# without it the desktop shell degrades to a browser.
+desktop = ["pywebview>=5.0", 'pythonnet>=3.0.5; sys_platform == "win32"']
+build = ["pyinstaller>=6.10"]
+test = ["pytest>=8.0", "pillow>=10.0"]
+all = ["pywebview>=5.0", 'pythonnet>=3.0.5; sys_platform == "win32"', "pyinstaller>=6.10", "pytest>=8.0", "pillow>=10.0"]
+
+[project.urls]
+Homepage = "https://github.com/gitrepoworkbench/gitrepoworkbench"
+Changelog = "https://github.com/gitrepoworkbench/gitrepoworkbench/blob/main/CHANGELOG.md"
+
+[project.scripts]
+gitrepoworkbench = "app:main"
+
+[tool.setuptools]
+py-modules = ["app"]
+
+[tool.setuptools.packages.find]
+include = ["backend*"]
+exclude = ["tests*", "scripts*", "frontend*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
