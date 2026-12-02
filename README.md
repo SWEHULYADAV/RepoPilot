@@ -1,13 +1,14 @@
-# GitRepoWorkbench
+# RepoPilot
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Platform](https://img.shields.io/badge/platform-Windows-0078d6.svg)](https://github.com/SWEHULYADAV)
+[![Platform](https://img.shields.io/badge/platform-Windows-0078d6.svg)](https://github.com/SWEHULYADAV/RepoPilot)
 [![Python](https://img.shields.io/badge/python-3.11+-3776ab.svg)](https://www.python.org)
-[![Tests](https://img.shields.io/badge/tests-665%20passed-brightgreen.svg)](tests/)
 
 **Find the right GitHub repository, and work on it — without leaving the window.**
 
-GitRepoWorkbench combines two jobs in one team-friendly tool:
+> Note: RepoPilot was earlier called GitRepoWorkbench. Some file names inside the project (the `.spec` file and the built EXE) still use the old name.
+
+RepoPilot combines two jobs in one tool:
 
 1. **Closest Repository Finder** — describe a development task and get ranked GitHub repositories with language/stack/capability evidence, missing requirements, and risk notes.
 2. **Git + GitHub Workstation** — manage local Git and common GitHub workflows from a GUI, so teammates do not need to memorize Git Bash commands.
@@ -97,7 +98,7 @@ Launching it a second time raises the window that is already open instead of sta
 
 ### If the app window cannot open
 
-The window is pywebview hosting **Edge Chromium (WebView2)**. If the WebView2 Runtime is missing, older pywebview versions silently fall back to the legacy IE engine, which renders slowly and can show "Not Responding". GitRepoWorkbench refuses to launch that degraded shell and tells you the one-time fix:
+The window is pywebview hosting **Edge Chromium (WebView2)**. If the WebView2 Runtime is missing, older pywebview versions silently fall back to the legacy IE engine, which renders slowly and can show "Not Responding". RepoPilot refuses to launch that degraded shell and tells you the one-time fix:
 
 ```bash
 winget install Microsoft.EdgeWebView2Runtime
@@ -345,7 +346,7 @@ Five tools: `search_repos`, `git_action`, `github_action`, `enhance_prompt` and 
 
 ## Portable state — delete the folder, delete everything
 
-Everything GitRepoWorkbench writes lives beside the application, so removing that folder removes every trace and nothing is left taking up space somewhere you would never look:
+Everything RepoPilot writes lives beside the application, so removing that folder removes every trace and nothing is left taking up space somewhere you would never look:
 
 | Path | What it holds |
 | --- | --- |
@@ -362,7 +363,7 @@ This matters most for BrowserCode: it drives `uv`, which by default writes hundr
 
 There is deliberately no `%LOCALAPPDATA%` fallback. If the folder is not writable — a read-only install location such as `Program Files` — the app says so and asks you to move it, rather than silently writing somewhere you cannot see. Set `GRW_STATE_DIR` to relocate the whole state directory on purpose.
 
-External tools you already had (`git`, `gh`, `agent-reach`) keep their own configuration wherever they choose; GitRepoWorkbench does not control that.
+External tools you already had (`git`, `gh`, `agent-reach`) keep their own configuration wherever they choose; RepoPilot does not control that.
 
 ---
 

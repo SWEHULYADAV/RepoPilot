@@ -37,8 +37,8 @@ test = ["pytest>=8.0", "pillow>=10.0"]
 all = ["pywebview>=5.0", 'pythonnet>=3.0.5; sys_platform == "win32"', "pyinstaller>=6.10", "pytest>=8.0", "pillow>=10.0"]
 
 [project.urls]
-Homepage = "https://github.com/gitrepoworkbench/gitrepoworkbench"
-Changelog = "https://github.com/gitrepoworkbench/gitrepoworkbench/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/SWEHULYADAV/RepoPilot"
+Changelog = "https://github.com/SWEHULYADAV/RepoPilot/blob/main/CHANGELOG.md"
 
 [project.scripts]
 gitrepoworkbench = "app:main"
